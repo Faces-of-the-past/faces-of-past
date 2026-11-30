@@ -1,9 +1,15 @@
+import os.path
+
 import cv2
 from insightface.app import FaceAnalysis
-from insightface.data import get_image
+
+from detection.conf import PAINTINGS_DIR, DETECTION_DIR
 
 app = FaceAnalysis()
 app.prepare()
-image = get_image("t1")
+painting_file_name = '0000005601'
+img_path = os.path.join(PAINTINGS_DIR, painting_file_name + '.jpg')
+image = cv2.imread(img_path)
 faces = app.get(image)
-cv2.imwrite("/data/t1_output.jpg", app.draw_on(image, faces))
+detection_path = os.path.join(DETECTION_DIR, painting_file_name + '.jpg')
+cv2.imwrite(detection_path, app.draw_on(image, faces))
