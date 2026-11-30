@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "detection"
+version = "0.1.0"
+description = "Pipeline for face detection"
+authors = [
+    { name = "Annanda Sousa", email = "a.sousa@esciencecenter.nl" },
+]
+requires-python = ">=3.11"
+dependencies = [
+    "python-decouple==3.8",
+    "logzero==1.7.0",
+]
+
+
+[project.optional-dependencies]
+dev = [
+    "build", # For building the package
+    "pytest==9.1.1"
+]
+
+[tool.setuptools]
+packages = ["detection"]
