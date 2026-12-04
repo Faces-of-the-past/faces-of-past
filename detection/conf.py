@@ -8,5 +8,6 @@ BASE_DATA_DIR = os.path.join(PROJECT_ROOT, 'data')
 
 PAINTINGS_DIR = os.path.join(PROJECT_ROOT, 'data', 'paintings')
 DETECTION_DIR = os.path.join(PROJECT_ROOT, 'data', 'detection')
+FACES_DIR = os.path.join(PROJECT_ROOT, 'data', 'faces')
 
 LOGGING_LEVEL = config('LOGGING_LEVEL', default='DEBUG')
