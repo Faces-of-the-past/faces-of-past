@@ -1,3 +1,4 @@
+import csv
 import os.path
 from pathlib import Path
 
@@ -7,21 +8,27 @@ from insightface.app.common import Face
 from insightface.utils.face_align import norm_crop2
 
 from detection import logger
-from detection.conf import PAINTINGS_DIR, DETECTION_DIR, FACES_DIR, LOGGING_LEVEL
+from detection.conf import PAINTINGS_DIR, DETECTION_DIR, FACES_DIR, LOGGING_LEVEL, MANIFESTS_DIR
 
 APP = FaceAnalysis()
 APP.prepare()
 
 logger = logger.setup_logging('detector', LOGGING_LEVEL)
+MANIFEST_FIELDS = ['file_name', 'file_path']
+NO_FACES_PAINTINGS = []
 
 
 def detect_face(file_name: str) -> list[Face]:
     img_path = os.path.join(PAINTINGS_DIR, file_name)
     image = cv2.imread(img_path)
     faces = APP.get(image)
-    detection_path = os.path.join(DETECTION_DIR, file_name)
-    cv2.imwrite(detection_path, APP.draw_on(image, faces))
-    logger.debug(f'Creating annotated faces of image: {file_name}')
+    if len(faces) != 0:
+        detection_path = os.path.join(DETECTION_DIR, file_name)
+        cv2.imwrite(detection_path, APP.draw_on(image, faces))
+        logger.debug(f'Creating annotated faces of image: {file_name}')
+    else:
+        row = {'file_name': file_name, 'file_path': img_path}
+        NO_FACES_PAINTINGS.append(row)
     return faces
 
 
@@ -49,5 +56,14 @@ def detect_many_faces() -> None:
             cv2.imwrite(img_crop_path, face_crop)
 
 
+def write_no_faces_manifest():
+    manifest_file_path = os.path.join(MANIFESTS_DIR, 'no_faces_manifest.csv')
+    with open(manifest_file_path, "w", newline="", encoding="utf-8") as fh:
+        writer = csv.DictWriter(fh, fieldnames=MANIFEST_FIELDS, extrasaction="ignore")
+        writer.writeheader()
+        writer.writerows(NO_FACES_PAINTINGS)
+
+
 if __name__ == '__main__':
     detect_many_faces()
+    write_no_faces_manifest()
