@@ -6,10 +6,13 @@ from insightface.app import FaceAnalysis
 from insightface.app.common import Face
 from insightface.utils.face_align import norm_crop2
 
-from detection.conf import PAINTINGS_DIR, DETECTION_DIR, FACES_DIR
+from detection import logger
+from detection.conf import PAINTINGS_DIR, DETECTION_DIR, FACES_DIR, LOGGING_LEVEL
 
 APP = FaceAnalysis()
 APP.prepare()
+
+logger = logger.setup_logging('detector', LOGGING_LEVEL)
 
 
 def detect_face(file_name: str) -> list[Face]:
@@ -18,6 +21,7 @@ def detect_face(file_name: str) -> list[Face]:
     faces = APP.get(image)
     detection_path = os.path.join(DETECTION_DIR, file_name)
     cv2.imwrite(detection_path, APP.draw_on(image, faces))
+    logger.debug(f'Creating annotated faces of image: {file_name}')
     return faces
 
 
@@ -37,12 +41,12 @@ def detect_many_faces() -> None:
             continue
         faces = detect_face(painting_file.name)
 
-    for i, face in enumerate(faces):
-        if face.kps is None:
-            continue
-        face_crop, M = norm_crop2(img, landmark=face.kps, image_size=CROP_SIZE)
-        img_crop_path = os.path.join(crop_path, f"{painting_file.stem}-{i}.jpg")
-        cv2.imwrite(img_crop_path, face_crop)
+        for i, face in enumerate(faces):
+            if face.kps is None:
+                continue
+            face_crop, M = norm_crop2(img, landmark=face.kps, image_size=CROP_SIZE)
+            img_crop_path = os.path.join(crop_path, f"{painting_file.stem}-{i}.jpg")
+            cv2.imwrite(img_crop_path, face_crop)
 
 
 if __name__ == '__main__':
