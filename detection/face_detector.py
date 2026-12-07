@@ -16,19 +16,22 @@ APP.prepare()
 logger = logger.setup_logging('detector', LOGGING_LEVEL)
 MANIFEST_FIELDS = ['file_name', 'file_path']
 NO_FACES_PAINTINGS = []
+MULTIPLE_FACES_PAINTINGS = []
 
 
 def detect_face(file_name: str) -> list[Face]:
     img_path = os.path.join(PAINTINGS_DIR, file_name)
     image = cv2.imread(img_path)
     faces = APP.get(image)
+    row = {'file_name': file_name, 'file_path': img_path}
     if len(faces) != 0:
         detection_path = os.path.join(DETECTION_DIR, file_name)
         cv2.imwrite(detection_path, APP.draw_on(image, faces))
         logger.debug(f'Creating annotated faces of image: {file_name}')
-    else:
-        row = {'file_name': file_name, 'file_path': img_path}
+    elif len(faces) == 0:
         NO_FACES_PAINTINGS.append(row)
+    if len(faces) > 1:
+        MULTIPLE_FACES_PAINTINGS.append(row)
     return faces
 
 
@@ -57,11 +60,18 @@ def detect_many_faces() -> None:
 
 
 def write_no_faces_manifest():
-    manifest_file_path = os.path.join(MANIFESTS_DIR, 'no_faces_manifest.csv')
-    with open(manifest_file_path, "w", newline="", encoding="utf-8") as fh:
+    manifest_no_faces_file_path = os.path.join(MANIFESTS_DIR, 'no_faces_manifest.csv')
+    manifest_multiple_faces_file_path = os.path.join(MANIFESTS_DIR, 'multiple_faces_manifest.csv')
+
+    with open(manifest_no_faces_file_path, "w", newline="", encoding="utf-8") as fh:
         writer = csv.DictWriter(fh, fieldnames=MANIFEST_FIELDS, extrasaction="ignore")
         writer.writeheader()
         writer.writerows(NO_FACES_PAINTINGS)
+
+    with open(manifest_multiple_faces_file_path, "w", newline="", encoding="utf-8") as fm:
+        writer = csv.DictWriter(fm, fieldnames=MANIFEST_FIELDS, extrasaction="ignore")
+        writer.writeheader()
+        writer.writerows(MULTIPLE_FACES_PAINTINGS)
 
 
 if __name__ == '__main__':
