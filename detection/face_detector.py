@@ -36,7 +36,7 @@ def detect_face(file_name: str) -> list[Face]:
 
 
 def detect_many_faces() -> None:
-    CROP_SIZE = 224  # must be a multiple of 112 (or 128)
+    crop_size = 112  # must be a multiple of 112 (or 128)
 
     app = FaceAnalysis(allowed_modules=["detection"])
     app.prepare(ctx_id=0, det_thresh=0.8, det_size=(1024, 1024))
@@ -54,12 +54,12 @@ def detect_many_faces() -> None:
         for i, face in enumerate(faces):
             if face.kps is None:
                 continue
-            face_crop, M = norm_crop2(img, landmark=face.kps, image_size=CROP_SIZE)
+            face_crop, M = norm_crop2(img, landmark=face.kps, image_size=crop_size)
             img_crop_path = os.path.join(crop_path, f"{painting_file.stem}-{i}.jpg")
             cv2.imwrite(img_crop_path, face_crop)
 
 
-def write_no_faces_manifest():
+def write_manifests():
     manifest_no_faces_file_path = os.path.join(MANIFESTS_DIR, 'no_faces_manifest.csv')
     manifest_multiple_faces_file_path = os.path.join(MANIFESTS_DIR, 'multiple_faces_manifest.csv')
 
@@ -76,4 +76,4 @@ def write_no_faces_manifest():
 
 if __name__ == '__main__':
     detect_many_faces()
-    write_no_faces_manifest()
+    write_manifests()
