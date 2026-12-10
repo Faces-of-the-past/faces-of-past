@@ -17,11 +17,14 @@ import argparse
 import csv
 import hashlib
 import logging
+import os.path
 import re
 import shutil
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
+
+from detection.conf import BASE_DATA_DIR
 
 logger = logging.getLogger(__name__)
 
@@ -124,18 +127,29 @@ def parse_args(argv=None):
 def main(argv=None):
     args = parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
-    if not args.input.is_dir():
-        logger.error("input folder not found: %s", args.input)
+
+    input_path = os.path.join(BASE_DATA_DIR, 'paintings_to_change')
+    input_path = Path(input_path)
+
+    output_path = os.path.join(BASE_DATA_DIR, 'output_paintings_name')
+    output_path = Path(output_path)
+
+    if not input_path.is_dir():
+        logger.error(f"input folder not found: {input_path}")
         return 2
 
     media_index = build_media_index(args.xml)
     logger.info("%d media entries in %s", len(media_index), args.xml)
 
-    args.output.mkdir(parents=True, exist_ok=True)
-    rows = plan_and_copy(args.input, args.output, media_index,
+    output_path.mkdir(parents=True, exist_ok=True)
+    rows = plan_and_copy(input_path, output_path, media_index,
                          args.keep_structure, args.dry_run)
 
-    mapping_path = args.output / "rename_mapping.csv"
+    file_name = str(args.xml)
+    file_name = file_name.split('.')[0]
+    file_name = file_name.replace('data/', '')
+    file_name = f"rename_mapping-{file_name}.csv"
+    mapping_path = os.path.join(output_path, file_name)
     with open(mapping_path, "w", newline="", encoding="utf-8") as fh:
         writer = csv.DictWriter(fh, fieldnames=MAPPING_FIELDS)
         writer.writeheader()
