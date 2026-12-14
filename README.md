@@ -209,3 +209,11 @@ Keep the mapping together with the renamed images, so others can see where each 
 | `WARNING duplicate media priref=… occ=… in XML, keeping first` | The XML lists the same image twice. The first name is used. Usually harmless; check the export if unsure.          |
 | All images are `skipped: no media in XML …`                    | The XML export does not contain these records. Use the export that matches your images.                            |
 
+### Download Media
+
+`download_media.py` downloads painting images from the [RKD](https://rkd.nl) image server. It takes an Adlib XML
+export as input and downloads the **first image of each record** in that export.
+
+Besides the images, it writes a **manifest**: a CSV file with one row per record, saying what was downloaded, from
+which URL, under which licence, and a SHA-256 checksum of the file. The manifest lets you (and others) check later
+that the dataset is complete and unchanged.
